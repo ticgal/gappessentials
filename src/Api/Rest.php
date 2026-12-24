@@ -395,13 +395,21 @@ class Rest extends APIRest
         exit();
     }
 
+    /**
+     * Installed version of this plugin only, for any authenticated profile.
+     *
+     * The app reads the version of gappessentials from this list right after login to check that it is
+     * compatible. The list of the other plugins installed on the server is not needed here and is not
+     * exposed: it keeps the format of Plugin::getList() but holds a single entry.
+     *
+     * @return array
+     */
     protected function pluginList(): array
     {
-        if (!Session::haveRight('config', READ)) {
-            $this->messageRightError();
-        }
-
-        return (new Plugin())->getList();
+        return array_values(array_filter(
+            (new Plugin())->getList(),
+            static fn(array $plugin): bool => ($plugin['directory'] ?? '') === 'gappessentials',
+        ));
     }
 
     protected function basicInfo(): array

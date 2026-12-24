@@ -1,5 +1,12 @@
 # GappEssentials CHANGELOG
 
+## 3.2.2
+### Bugfixes
+- Fix login for profiles without the config right (Self-Service, Technician, Supervisor, Hotliner, Observer and Admin): `pluginList` answered 403 since 3.2.1 and the app returned to the login screen. It is now available to any authenticated profile
+### Changes
+- `pluginList` only returns the entry of gappessentials (same format as `Plugin::getList()`, a single item). The other plugins installed on the server are no longer listed
+- Add `tools/check_login_by_profile.sh`, which checks the login sequence once per factory profile on a test instance
+
 ## 3.2.1
 ### Changes
 - Classes moved from `inc/` to `src/` with the `GlpiPlugin\Gappessentials` namespace (`Config`, `Api\Rest`)
