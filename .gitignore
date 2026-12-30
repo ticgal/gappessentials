@@ -1,3 +1,8 @@
+tests/.env
+tests/seed*.json
+tests/seed*.err
+vendor/
+*.log
+__pycache__/
 /docs/
-/vendor
 composer.lock

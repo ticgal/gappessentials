@@ -1,0 +1,21 @@
+name: gappessentials4-test
+services:
+  glpi:
+    image: "docker.io/glpi/glpi:${GLPI:-12.0.3}"
+    volumes:
+      - glpi_data:/var/glpi
+      - ..:/var/www/glpi/plugins/gappessentials:ro
+    env_file: .env
+    depends_on: [db]
+    ports: ["127.0.0.1:${PUERTO:-8201}:80"]
+  db:
+    image: "docker.io/library/mysql:8.4"
+    volumes: [db_data:/var/lib/mysql]
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ${GLPI_DB_NAME}
+      MYSQL_USER: ${GLPI_DB_USER}
+      MYSQL_PASSWORD: ${GLPI_DB_PASSWORD}
+volumes:
+  glpi_data:
+  db_data:

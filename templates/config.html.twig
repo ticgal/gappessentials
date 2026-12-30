@@ -1,38 +1,3 @@
-{#
- #  -------------------------------------------------------------------------
- #  GappEssentials plugin for GLPI
- #  Copyright (C) 2019 - 2026 by TICGAL.
- #  https://tic.gal
- #  https://github.com/pluginsGLPI/gappessentials
- #  -------------------------------------------------------------------------
- #
- #  LICENSE
- #
- #  This file is part of GappEssentials.
- #
- #  GappEssentials is free software; you can redistribute it and/or modify
- #  it under the terms of the GNU General Public License as published by
- #  the Free Software Foundation; either version 2 of the License, or
- #  (at your option) any later version.
- #
- #  GappEssentials is distributed in the hope that it will be useful,
- #  but WITHOUT ANY WARRANTY; without even the implied warranty of
- #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- #  GNU General Public License for more details.
- #
- #  You should have received a copy of the GNU General Public License
- #  along with GappEssentials. If not, see <http://www.gnu.org/licenses/>.
- #  --------------------------------------------------------------------------
- #  * @package   gappessentials
- #  * @author    the TICGAL team
- #  * @copyright Copyright (C) 2019 - 2026 TICGAL team
- #  * @license   AGPL License 3.0 or (at your option) any later version
- #  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- #  * @link      https://www.tic.gal
- #  * @since     2019
- #  * -------------------------------------------------------------------------
- #}
-
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 <form name="gappessentials_config" method="post" action="{{ path('/plugins/gappessentials/front/config.form.php') }}">
@@ -40,25 +5,37 @@
     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
 
     <div class="card-body">
+        {% if client_missing %}
+            <div class="alert alert-danger">{{ __('The OAuth client of the app is missing. Create it again below.', 'gappessentials') }}</div>
+        {% endif %}
+        {% if drift is not empty %}
+            <div class="alert alert-warning">{{ __('The OAuth client of the app allows more than the app needs (%s). Create it again to restore it.', 'gappessentials')|format(drift|join(', ')) }}</div>
+        {% endif %}
+
         <div class="row">
-            {{ fields.dropdownField(
-                'RequestType',
-                'requesttypes_id',
-                item.fields['requesttypes_id'],
-                label_request_source,
-                {
-                    'condition': {'is_active': 1, 'is_ticketheader': 1},
-                    'disabled': not can_update
-                }
-            ) }}
+            {{ fields.dropdownField('RequestType', 'requesttypes_id', item.fields['requesttypes_id'], __('Request source', 'gappessentials'), {
+                'condition': {'is_active': 1, 'is_ticketheader': 1},
+                'disabled': not can_update
+            }) }}
         </div>
+
+        {% if connection_code %}
+            <h4 class="mt-4">{{ __('Connect the app', 'gappessentials') }}</h4>
+            <p class="text-muted">{{ __('Scan the code or paste the text where the app asks for the server address.', 'gappessentials') }}</p>
+            <div class="d-flex gap-4 align-items-start">
+                <div style="width: 260px; height: 260px; background: #fff" aria-label="QR">{{ qr_svg|raw }}</div>
+                <textarea class="form-control" rows="7" readonly onclick="this.select()">{{ connection_code }}</textarea>
+            </div>
+        {% endif %}
     </div>
 
     {% if can_update %}
-        <div class="card-footer d-flex justify-content-end">
+        <div class="card-footer d-flex justify-content-between">
+            <button type="submit" name="recreate_client" value="1" class="btn btn-outline-secondary">
+                <i class="ti ti-refresh"></i><span>{{ __('Create the OAuth client again', 'gappessentials') }}</span>
+            </button>
             <button type="submit" name="update" value="1" class="btn btn-primary">
-                <i class="ti ti-device-floppy"></i>
-                <span>{{ _x('button', 'Save') }}</span>
+                <i class="ti ti-device-floppy"></i><span>{{ _x('button', 'Save') }}</span>
             </button>
         </div>
     {% endif %}
